@@ -8,8 +8,7 @@
 # pre-Clang-7 OpenCL block ABI. This script therefore builds a private, static
 # LLVM/Clang 5.0.2 into $LLVM_PREFIX and links Beignet against it.
 #
-# Usage (from a checkout):   ./install.sh
-# Usage (one line):          see README.md
+# Usage:  git clone --depth 1 https://github.com/mlehmannIntel/beignet.git && cd beignet && ./install.sh
 #
 # Environment overrides:
 #   PREFIX        install prefix for Beignet          (default: /usr/local)
@@ -95,12 +94,12 @@ main() {
     rm -rf "$work/llvm-build"
     # LLVM 5 predates GCC 13+ header cleanups (missing <cstdint>/<limits>) and C23;
     # lli is not needed and its ORC remote client no longer compiles with GCC 15.
-    cmake -S "$lsrc" -B "$work/llvm-build" -G Ninja -Wno-dev \
+    cmake -S "$lsrc" -B "$work/llvm-build" -G Ninja -Wno-dev -Wno-deprecated \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX="$llvm_prefix" \
       -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-      -DCMAKE_C_FLAGS="-std=gnu17" \
-      -DCMAKE_CXX_FLAGS="-std=gnu++14 -include cstdint -include limits -Wno-deprecated-declarations" \
+      -DCMAKE_C_FLAGS="-std=gnu17 -w" \
+      -DCMAKE_CXX_FLAGS="-std=gnu++14 -include cstdint -include limits -w" \
       -DLLVM_TARGETS_TO_BUILD=X86 \
       -DLLVM_ENABLE_ASSERTIONS=OFF \
       -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_DOCS=OFF \
@@ -114,8 +113,9 @@ main() {
 
   log "Building Beignet"
   rm -rf "$work/beignet-build"
-  cmake -S "$src" -B "$work/beignet-build" -G Ninja -Wno-dev \
+  cmake -S "$src" -B "$work/beignet-build" -G Ninja -Wno-dev -Wno-deprecated \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_C_FLAGS="-w" -DCMAKE_CXX_FLAGS="-w" \
     -DCMAKE_INSTALL_PREFIX="$prefix" \
     -DLLVM_INSTALL_DIR="$llvm_prefix/bin/"
   ninja -C "$work/beignet-build" -j "$jobs"

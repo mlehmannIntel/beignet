@@ -14,13 +14,11 @@ Quick install on modern Linux (this fork)
 -----------------------------------------
 
 This fork builds and installs on current distributions (tested on Ubuntu 26.04
-with GCC 15 and CMake 4). One-line install:
+with GCC 15 and CMake 4). Install:
 
 ```sh
-gh api -H 'Accept: application/vnd.github.raw' repos/mlehmannIntel/beignet/contents/install.sh | bash
+git clone --depth 1 https://github.com/mlehmannIntel/beignet.git && cd beignet && ./install.sh
 ```
-
-or, from a checkout: `./install.sh`.
 
 Beignet's compiler backend needs an old LLVM/Clang: it relies on typed pointers
 (removed in LLVM 17) and its OpenCL 2.0 device-side enqueue relies on the block
