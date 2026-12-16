@@ -29,6 +29,26 @@ once (this takes a while), then builds Beignet against it and installs it to
 `LLVM_PREFIX`, `WORK_DIR`, `JOBS`, `BEIGNET_REF`, `SKIP_DEPS` and `KEEP_BUILD` can
 override the defaults (see the header of `install.sh`).
 
+### Binary install (no build)
+
+The [releases page](https://github.com/mlehmannIntel/beignet/releases) has a
+prebuilt runtime package for Ubuntu 26.04 x86_64 (needs glibc 2.43 or newer).
+Like the compute-runtime packages, it is unpacked and its files are copied into
+place (`/usr/local/lib/beignet`, `/etc/OpenCL/vendors/intel-beignet.icd`).
+LLVM is linked statically, so nothing else needs to be built:
+
+```sh
+mkdir beignet && cd beignet
+gh release download -R mlehmannIntel/beignet
+sudo ./install-binary.sh             # sudo ./install-binary.sh --uninstall to remove
+```
+
+`install-binary.sh` installs the runtime packages (`ocl-icd-libopencl1`, `libdrm-intel1`,
+X11 libs, `clinfo`; skip with `SKIP_DEPS=1`), unzips the package to `/` and runs
+`ldconfig`. To build such a package yourself, run
+`PACKAGE_DIR=out ./install.sh`, which writes `out/beignet-1.4-<distro>-<arch>.zip`
+instead of installing.
+
 Beignet supports Intel Gen7 (Ivy Bridge) through Gen9.5 (Kaby Lake/Coffee Lake)
 GPUs (OpenCL 2.0 on Gen9 and later, OpenCL 1.2 on older ones). Use
 [Intel compute-runtime](https://github.com/intel/compute-runtime) for newer GPUs.
