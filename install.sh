@@ -19,6 +19,8 @@
 #   BEIGNET_REF   git branch/tag to build             (default: master)
 #   SKIP_DEPS=1   do not install apt packages
 #   KEEP_BUILD=1  keep build directories afterwards
+#   PACKAGE_DIR   instead of installing, write a binary package
+#                 (beignet-*.zip for install-binary.sh) into this directory
 
 main() {
   set -euo pipefail
@@ -46,7 +48,7 @@ main() {
     $sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
       build-essential cmake ninja-build git curl ca-certificates xz-utils pkg-config python3 \
       zlib1g-dev libdrm-dev libx11-dev libxext-dev libxfixes-dev libegl-dev libgl-dev \
-      ocl-icd-opencl-dev ocl-icd-dev clinfo
+      ocl-icd-opencl-dev ocl-icd-dev clinfo zip
   fi
 
   mkdir -p "$work"
@@ -120,6 +122,12 @@ main() {
     -DLLVM_INSTALL_DIR="$llvm_prefix/bin/"
   ninja -C "$work/beignet-build" -j "$jobs"
 
+  if [ -n "${PACKAGE_DIR:-}" ]; then
+    package "$src" "$work" "$prefix"
+    [ "${KEEP_BUILD:-0}" = 1 ] || rm -rf "$work/beignet-build" "$work/stage"
+    return
+  fi
+
   log "Installing Beignet to $prefix"
   $sudo ninja -C "$work/beignet-build" install >/dev/null
   $sudo ldconfig
@@ -134,6 +142,43 @@ main() {
   fi
   echo "Beignet supports Intel Gen7 (Ivy Bridge) through Gen9.5 (Kaby/Coffee Lake) GPUs."
   echo "Run OpenCL apps as a user with access to /dev/dri/renderD* (group 'render')."
+}
+
+# Stage the runtime files and zip them with paths relative to /, so that
+# install-binary.sh can unpack and copy them into place. LLVM is linked
+# statically, so the package does not depend on $LLVM_PREFIX.
+package() {
+  local src="$1" work="$2" prefix="$3"
+  local stage="$work/stage"
+  log "Packaging Beignet"
+  rm -rf "$stage"
+  DESTDIR="$stage" ninja -C "$work/beignet-build" install/strip >/dev/null
+  # Runtime only (like compute-runtime): OpenCL headers come from opencl-headers.
+  rm -rf "$stage$prefix/include"
+
+  local id version_id
+  id="$(. /etc/os-release && echo "$ID")"
+  version_id="$(. /etc/os-release && echo "$VERSION_ID")"
+  local name="beignet-1.4-${id}${version_id}-$(uname -m)"
+  local libdir="$stage$prefix/lib/beignet"
+  {
+    echo "package=$name"
+    echo "commit=$(git -C "$src" rev-parse HEAD 2>/dev/null || echo unknown)"
+    echo "date=$(date -u +%Y-%m-%d)"
+    echo "glibc=$(getconf GNU_LIBC_VERSION | cut -d' ' -f2)"
+  } > "$libdir/BUILDINFO"
+  touch "$libdir/MANIFEST"
+  (cd "$stage" && find . \( -type f -o -type l \) | sed 's|^\.||' | sort) > "$libdir/MANIFEST"
+
+  mkdir -p "$PACKAGE_DIR"
+  local zip
+  zip="$(cd "$PACKAGE_DIR" && pwd)/$name.zip"
+  rm -f "$zip"
+  # -D: no directory entries, so unzipping into / never touches existing dirs.
+  (cd "$stage" && zip -qryD "$zip" .)
+  log "Done"
+  echo "Package: $zip"
+  echo "Install it with: ./install-binary.sh $(basename "$zip")"
 }
 
 main "$@"
