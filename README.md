@@ -39,7 +39,7 @@ LLVM is linked statically, so nothing else needs to be built:
 
 ```sh
 mkdir beignet && cd beignet
-gh release download -R mlehmannIntel/beignet
+gh release download -R mlehmannIntel/beignet -p '*'
 sudo ./install-binary.sh             # sudo ./install-binary.sh --uninstall to remove
 ```
 
