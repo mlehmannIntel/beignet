@@ -38,19 +38,20 @@ place (`/usr/local/lib/beignet`, `/etc/OpenCL/vendors/intel-beignet.icd`).
 LLVM is linked statically, so nothing else needs to be built:
 
 ```sh
-mkdir beignet && cd beignet
-gh release download -R mlehmannIntel/beignet -p '*'
-sudo ./install-binary.sh             # sudo ./install-binary.sh --uninstall to remove
+curl -fsSL https://github.com/mlehmannIntel/beignet/releases/latest/download/install-binary.sh | sudo bash
 ```
 
-`install-binary.sh` installs the runtime packages (`ocl-icd-libopencl1`, `libdrm-intel1`,
-X11 libs, `clinfo`; skip with `SKIP_DEPS=1`), unzips the package to `/` and runs
+Uninstall with `... | sudo bash -s -- --uninstall`. `install-binary.sh` installs the
+runtime packages (`ocl-icd-libopencl1`, `libdrm-intel1`, X11 libs, `clinfo`; skip
+with `SKIP_DEPS=1`), downloads the zip from the release (or uses a
+`beignet-*.zip` given as argument or lying next to it), unzips it to `/` and runs
 `ldconfig`. To build such a package yourself, run
 `PACKAGE_DIR=out ./install.sh`, which writes `out/beignet-1.4-<distro>-<arch>.zip`
 instead of installing.
 
 Beignet supports Intel Gen7 (Ivy Bridge) through Gen9.5 (Kaby Lake/Coffee Lake)
-GPUs (OpenCL 2.0 on Gen9 and later, OpenCL 1.2 on older ones). Use
+GPUs (OpenCL 2.0 on Gen9 and later, OpenCL 1.2 on older ones); this fork has been
+tested on a Haswell iGPU. Use
 [Intel compute-runtime](https://github.com/intel/compute-runtime) for newer GPUs.
 
 Beignet
