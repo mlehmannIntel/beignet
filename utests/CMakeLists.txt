@@ -4,7 +4,7 @@
 if (NOT NOT_BUILD_STAND_ALONE_UTEST)
   message(STATUS "Building Stand Alone Utest")
 
-  CMAKE_MINIMUM_REQUIRED(VERSION 2.6.0)
+  CMAKE_MINIMUM_REQUIRED(VERSION 3.5)
 
   INCLUDE (FindPkgConfig)
   Find_Package(PythonInterp)

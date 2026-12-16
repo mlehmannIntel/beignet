@@ -48,4 +48,8 @@ bool is_valid_reserve_id(reserve_id_t rid);
 /* The pipe query function. */
 uint __get_pipe_num_packets(pipe int p);
 uint __get_pipe_max_packets(pipe int p);
+uint __get_pipe_num_packets_ro(pipe int p);
+uint __get_pipe_num_packets_wo(pipe int p);
+uint __get_pipe_max_packets_ro(pipe int p);
+uint __get_pipe_max_packets_wo(pipe int p);
 #endif

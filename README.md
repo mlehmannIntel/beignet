@@ -9,6 +9,32 @@ Intel no longer accepts patches to this project.
 If you have an ongoing need to use this project, are interested in independently developing it, or would like to maintain patches for the open source software community, please create your own fork of this project.  
 
 Contact: webadmin@linux.intel.com
+
+Quick install on modern Linux (this fork)
+-----------------------------------------
+
+This fork builds and installs on current distributions (tested on Ubuntu 26.04
+with GCC 15 and CMake 4). One-line install:
+
+```sh
+gh api -H 'Accept: application/vnd.github.raw' repos/mlehmannIntel/beignet/contents/install.sh | bash
+```
+
+or, from a checkout: `./install.sh`.
+
+Beignet's compiler backend needs an old LLVM/Clang: it relies on typed pointers
+(removed in LLVM 17) and its OpenCL 2.0 device-side enqueue relies on the block
+ABI used before Clang 7, while current distributions ship LLVM 17 or newer. The
+script therefore builds a private, static LLVM/Clang 5.0.2 into `/opt/beignet-llvm5`
+once (this takes a while), then builds Beignet against it and installs it to
+`/usr/local` with an ICD file in `/etc/OpenCL/vendors`. The variables `PREFIX`,
+`LLVM_PREFIX`, `WORK_DIR`, `JOBS`, `BEIGNET_REF`, `SKIP_DEPS` and `KEEP_BUILD` can
+override the defaults (see the header of `install.sh`).
+
+Beignet supports Intel Gen7 (Ivy Bridge) through Gen9.5 (Kaby Lake/Coffee Lake)
+GPUs (OpenCL 2.0 on Gen9 and later, OpenCL 1.2 on older ones). Use
+[Intel compute-runtime](https://github.com/intel/compute-runtime) for newer GPUs.
+
 Beignet
 =======
 

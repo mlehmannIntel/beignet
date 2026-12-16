@@ -294,3 +294,9 @@ uint __get_pipe_num_packets(pipe int p)
   __global int* pheader = __gen_ocl_get_pipe(p);
   return pheader[6];
 }
+
+/* Clang >= 7 emits access-qualified variants of the pipe query builtins. */
+uint __get_pipe_max_packets_ro(pipe int p) { return __get_pipe_max_packets(p); }
+uint __get_pipe_max_packets_wo(pipe int p) { return __get_pipe_max_packets(p); }
+uint __get_pipe_num_packets_ro(pipe int p) { return __get_pipe_num_packets(p); }
+uint __get_pipe_num_packets_wo(pipe int p) { return __get_pipe_num_packets(p); }
